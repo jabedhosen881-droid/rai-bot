@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-REI BR RANK GLORY — Non-Active & Fast Guest Account Generator
+JABED BR RANK GLORY — Non-Active & Fast Guest Account Generator
 Integrated from Guest Generator reference for REI Web System.
 Default: 4 accounts, REI prefix, Non-Active mode.
 """
@@ -253,8 +253,8 @@ def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: 
             pass
 
 
-NAME_BASE = "Ꭱᥱꀤ┋βⲟⲦ"
-SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+NAME_BASE = "JABED"
+SUPERSCRIPT_DIGITS = "glory"
 
 
 def generate_random_name(prefix: str = "REI") -> str:
