@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>REI Dashboard</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d0f1a;color:#e6e8f2}a{color:#8ab4ff}.wrap{max-width:900px;margin:0 auto;padding:16px}.card{background:#161a2b;border:1px solid #262c47;border-radius:12px;padding:16px;margin:12px 0}h1,h2{margin:.2em 0}input,select,button,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #333b5c;background:#0d0f1a;color:#e6e8f2;margin:4px 0;width:100%}button{background:#4a6cf7;border:0;cursor:pointer;font-weight:600}button.sec{background:#262c47}button.danger{background:#c0392b}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.msg{min-height:1.2em;font-size:.9em;color:#ffb86b}table{width:100%;border-collapse:collapse;font-size:.9em}td,th{padding:6px;border-bottom:1px solid #262c47;text-align:left}.big{font-size:1.6em;font-weight:700}pre{white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;font-size:.8em}</style><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div class="wrap">
+<div class="row" style="align-items:center"><h1 id="who">Dashboard</h1><button class="sec" onclick="out()" style="max-width:120px">Logout</button></div>
+<div class="card"><div>Credits</div><div class="big" id="cr">-</div></div>
+<div id="notices"></div>
+<div class="card"><h2>Start guild bots</h2><input id="cid" placeholder="Guild / Clan ID" inputmode="numeric">
+<div class="row"><select id="cnt"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+<select id="reg"><option>BD</option><option>IND</option><option>SG</option><option>ME</option><option>BR</option><option>ID</option><option>TH</option><option>PK</option></select></div>
+<button onclick="start()">Start (1 credit per bot)</button><div id="m1" class="msg"></div></div>
+<div class="card"><h2>Redeem coupon</h2><div class="row"><input id="code" placeholder="REI-XXXXXXXX"><button onclick="redeem()">Redeem</button></div><div id="m2" class="msg"></div></div>
+<div class="card"><h2>History</h2><table id="hist"></table></div>
+<div class="card"><h2>Change password</h2><input id="op" type="password" placeholder="Current password"><input id="np" type="password" placeholder="New password"><button class="sec" onclick="chpw()">Change</button><div id="m3" class="msg"></div></div>
+<p><a href="/index">Live console</a></p></div><script>const $=s=>document.querySelector(s);async function api(p,b){const o=b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)};try{return await (await fetch(p,o)).json()}catch(e){return{ok:false,error:String(e)}}}const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));</script>
+<script>
+async function me(){const r=await api("/api/auth/me");if(!r.ok){location="/";return}$("#who").textContent=r.username;$("#cr").textContent=r.credits}
+async function hist(){const r=await api("/api/user/history");$("#hist").innerHTML="<tr><th>Guild</th><th>Bots</th><th>Live</th><th>When</th></tr>"+(r.history||[]).map(g=>"<tr><td>"+esc(g.clan_id||g.guild_id)+"</td><td>"+esc(g.count)+"</td><td>"+esc(g.current_bots)+"</td><td>"+new Date(g.at*1000).toLocaleString()+"</td></tr>").join("")}
+async function notices(){const r=await api("/api/notices");$("#notices").innerHTML=(r.notices||[]).map(n=>'<div class="card"><b>'+esc(n.title)+"</b><br>"+esc(n.message)+"</div>").join("")}
+async function start(){const r=await api("/api/user/start_guild",{clan_id:$("#cid").value,count:+$("#cnt").value,region:$("#reg").value});$("#m1").textContent=r.ok?"Launching. Credits left: "+r.credits_left:r.error;me();setTimeout(hist,3000)}
+async function redeem(){const r=await api("/api/user/redeem",{code:$("#code").value});$("#m2").textContent=r.ok?"Added "+r.credits_added+" credits":r.error;me()}
+async function chpw(){const r=await api("/api/user/change_password",{old_password:$("#op").value,new_password:$("#np").value});$("#m3").textContent=r.ok?"Password changed":r.error}
+async function out(){await api("/api/auth/logout",{});location="/"}
+me();hist();notices();</script></body></html>

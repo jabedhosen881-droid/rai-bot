@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>REI Admin</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d0f1a;color:#e6e8f2}a{color:#8ab4ff}.wrap{max-width:900px;margin:0 auto;padding:16px}.card{background:#161a2b;border:1px solid #262c47;border-radius:12px;padding:16px;margin:12px 0}h1,h2{margin:.2em 0}input,select,button,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #333b5c;background:#0d0f1a;color:#e6e8f2;margin:4px 0;width:100%}button{background:#4a6cf7;border:0;cursor:pointer;font-weight:600}button.sec{background:#262c47}button.danger{background:#c0392b}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.msg{min-height:1.2em;font-size:.9em;color:#ffb86b}table{width:100%;border-collapse:collapse;font-size:.9em}td,th{padding:6px;border-bottom:1px solid #262c47;text-align:left}.big{font-size:1.6em;font-weight:700}pre{white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;font-size:.8em}</style><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div class="wrap">
+<h1>Admin Panel</h1>
+<div id="login" class="card"><input id="pw" type="password" placeholder="Admin password"><button onclick="login()">Login</button><div id="lm" class="msg"></div></div>
+<div id="main" style="display:none">
+<div class="card" id="stats"></div>
+<div class="card"><h2>Create coupons</h2><div class="row"><input id="cc" type="number" placeholder="Credits" value="10"><input id="cn" type="number" placeholder="How many" value="1"><button onclick="coupon()">Create</button></div><pre id="newc"></pre></div>
+<div class="card"><h2>Users</h2>
+<div class="row"><input id="nu" placeholder="Username"><input id="npw" placeholder="Password"><input id="ncr" type="number" placeholder="Credits" value="0"><button onclick="ua('create_user',{username:$('#nu').value,password:$('#npw').value,credits:+$('#ncr').value})">Add user</button></div>
+<div id="um" class="msg"></div><table id="users"></table></div>
+<div class="card"><h2>Notice</h2><input id="nt" placeholder="Title"><textarea id="nm" placeholder="Message"></textarea><button onclick="notice()">Publish</button></div>
+<div class="card"><h2>Coupons</h2><table id="coupons"></table></div>
+</div></div><script>const $=s=>document.querySelector(s);async function api(p,b){const o=b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)};try{return await (await fetch(p,o)).json()}catch(e){return{ok:false,error:String(e)}}}const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));</script>
+<script>
+async function login(){const r=await api("/api/admin/login",{password:$("#pw").value});if(r.ok)init();else $("#lm").textContent=r.error}
+async function init(){const s=await api("/api/admin/stats");if(!s.ok)return;$("#login").style.display="none";$("#main").style.display="block";
+$("#stats").innerHTML='<div class="row"><div>Users<div class="big">'+s.total_users+'</div></div><div>Credits<div class="big">'+s.total_credits+'</div></div><div>Bots online<div class="big">'+s.online_bots+"/"+s.total_bots+'</div></div><div>Matches<div class="big">'+s.total_matches+"</div></div></div>";users();coupons()}
+async function users(){const r=await api("/api/admin/users");$("#users").innerHTML="<tr><th>User</th><th>Credits</th><th></th></tr>"+(r.users||[]).map(u=>"<tr><td>"+esc(u.username)+"</td><td>"+u.credits+'</td><td><button class="sec" onclick="addc(\''+esc(u.username)+'\')">+ credits</button> <button class="danger" onclick="del(\''+esc(u.username)+'\')">Delete</button></td></tr>').join("")}
+async function coupons(){const r=await api("/api/admin/coupons");$("#coupons").innerHTML="<tr><th>Code</th><th>Credits</th><th>Used by</th></tr>"+(r.coupons||[]).map(c=>"<tr><td>"+esc(c.code)+"</td><td>"+c.credits+"</td><td>"+esc(c.used_by||"-")+"</td></tr>").join("")}
+async function coupon(){const r=await api("/api/admin/coupon/create",{credits:+$("#cc").value,count:+$("#cn").value});$("#newc").textContent=r.ok?r.codes.join("\n"):r.error;coupons()}
+async function ua(action,b){const r=await api("/api/admin/user/action",{action,...b});$("#um").textContent=r.ok?"Done":r.error;users();init()}
+async function addc(u){const a=prompt("Credits to add for "+u);if(a===null)return;const r=await api("/api/admin/credits/add",{username:u,amount:+a});$("#um").textContent=r.ok?"New balance "+r.new_balance:r.error;users()}
+async function del(u){if(confirm("Delete "+u+"?"))ua("delete_user",{username:u})}
+async function notice(){const r=await api("/api/admin/notice/create",{title:$("#nt").value,message:$("#nm").value});alert(r.ok?"Published":r.error)}
+init();</script></body></html>
