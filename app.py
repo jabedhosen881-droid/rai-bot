@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#  REI BR RANK GLORY — Master Web System & Core Automation
-#  Brand: REI | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
+#  JABED BR RANK GLORY — Master Web System & Core Automation
+#  Brand: JABED | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
 import asyncio
@@ -93,7 +93,7 @@ os.makedirs(TEMPLATES_DIR, exist_ok=True)
 os.makedirs(ASSETS_DIR, exist_ok=True)
 
 TOKEN_CACHE_TTL = 21600
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "REI")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "JABED")
 
 # Battle Royale Configuration (Strictly BR Mode)
 BR_MODE_ID = 1
